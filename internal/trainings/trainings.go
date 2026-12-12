@@ -27,12 +27,20 @@ func (t *Training) Parse(datastring string) (err error) {
 	if err != nil {
 		return err
 	}
+
+	if steps <= 0 {
+		return errors.New("invalid steps")
+	}
+
 	t.Steps = steps
 	t.TrainingType = parts[1]
 
 	duration, err := time.ParseDuration(parts[2])
 	if err != nil {
 		return err
+	}
+	if duration <= 0 {
+		return errors.New("invalid duration")
 	}
 	t.Duration = duration
 	return nil
@@ -74,9 +82,9 @@ func (t Training) ActionInfo() (string, error) {
 	}
 
 	return fmt.Sprintf(
-		"Тип тренировки: %s, Длительность: %s, Дистанция: %.2f км, Средняя скорость: %.2f км/ч, Потрачено калорий: %.2f ккал",
+		"Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n",
 		t.TrainingType,
-		t.Duration,
+		t.Duration.Hours(),
 		distance,
 		speed,
 		calories,
